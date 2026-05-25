@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyOS — Student Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- ── SIDEBAR ─────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-icon">◈</span>
+    <span class="brand-name">StudyOS</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-section="dashboard">
+      <span class="nav-icon">⬡</span><span class="nav-label">Dashboard</span>
+    </button>
+    <button class="nav-item" data-section="tasks">
+      <span class="nav-icon">◻</span><span class="nav-label">Tasks</span>
+    </button>
+    <button class="nav-item" data-section="assignments">
+      <span class="nav-icon">◈</span><span class="nav-label">Assignments</span>
+    </button>
+    <button class="nav-item" data-section="timer">
+      <span class="nav-icon">◷</span><span class="nav-label">Timer</span>
+    </button>
+    <button class="nav-item" data-section="calendar">
+      <span class="nav-icon">▦</span><span class="nav-label">Calendar</span>
+    </button>
+    <button class="nav-item" data-section="notifications">
+      <span class="nav-icon">◉</span><span class="nav-label">Alerts</span>
+      <span class="nav-badge" id="notif-badge">0</span>
+    </button>
+    <button class="nav-item" data-section="profile">
+      <span class="nav-icon">◯</span><span class="nav-label">Profile</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+      <span id="themeIcon">☀</span>
+    </button>
+    <div class="sidebar-avatar" id="sidebarAvatar">A</div>
+  </div>
+</aside>
+
+<!-- ── MOBILE TOPBAR ───────────────────────────── -->
+<header class="mobile-topbar">
+  <button class="hamburger" id="hamburger">☰</button>
+  <span class="brand-name-mobile">StudyOS</span>
+  <button class="theme-toggle-mobile" id="themeToggleMobile"><span id="themeIconMobile">☀</span></button>
+</header>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ── MAIN CONTENT ────────────────────────────── -->
+<main class="main-content" id="mainContent">
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <section class="section active" id="sec-dashboard">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Good morning, <span id="greetName">Student</span> 👋</h1>
+        <p class="section-sub" id="todayDate">Loading...</p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-top"><span class="stat-label">Total Tasks</span><span class="stat-icon-card">◻</span></div>
+        <div class="stat-number" id="statTotal">0</div>
+        <div class="stat-hint">All time</div>
+      </div>
+      <div class="stat-card stat-pending">
+        <div class="stat-top"><span class="stat-label">Pending</span><span class="stat-icon-card">◷</span></div>
+        <div class="stat-number" id="statPending">0</div>
+        <div class="stat-hint">Incomplete tasks</div>
+      </div>
+      <div class="stat-card stat-done">
+        <div class="stat-top"><span class="stat-label">Completed</span><span class="stat-icon-card">◈</span></div>
+        <div class="stat-number" id="statDone">0</div>
+        <div class="stat-hint">Well done!</div>
+      </div>
+      <div class="stat-card stat-deadline">
+        <div class="stat-top"><span class="stat-label">Due Today</span><span class="stat-icon-card">◉</span></div>
+        <div class="stat-number" id="statDue">0</div>
+        <div class="stat-hint">Don't miss them</div>
+      </div>
+    </div>
+
+    <div class="dash-row">
+      <div class="dash-card upcoming-card">
+        <h3 class="card-title">Upcoming Deadlines</h3>
+        <div class="deadline-list" id="upcomingList">
+          <p class="empty-state">No upcoming deadlines 🎉</p>
+        </div>
+      </div>
+
+      <div class="dash-card chart-card">
+        <h3 class="card-title">Progress Overview</h3>
+        <canvas id="progressChart" width="280" height="200"></canvas>
+      </div>
+    </div>
+
+    <div class="dash-card quote-card" id="quoteCard">
+      <div class="quote-mark">"</div>
+      <p class="quote-text" id="quoteText">Loading a motivational quote...</p>
+      <span class="quote-author" id="quoteAuthor">— Unknown</span>
+      <button class="btn-ghost btn-sm" id="newQuoteBtn">New Quote</button>
+    </div>
+  </section>
+
+  <!-- ═══ TASKS ═══ -->
+  <section class="section" id="sec-tasks">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Task Manager</h1>
+        <p class="section-sub">Stay on top of everything</p>
+      </div>
+      <button class="btn-primary" id="openTaskModal">+ New Task</button>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="pending">Pending</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+      <button class="filter-btn" data-filter="high">🔴 High</button>
+      <button class="filter-btn" data-filter="medium">🟡 Medium</button>
+      <button class="filter-btn" data-filter="low">🟢 Low</button>
+    </div>
+
+    <div class="task-list" id="taskList">
+      <p class="empty-state">No tasks yet. Add one!</p>
+    </div>
+  </section>
+
+  <!-- ═══ ASSIGNMENTS ═══ -->
+  <section class="section" id="sec-assignments">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Assignments</h1>
+        <p class="section-sub">Track your academic work</p>
+      </div>
+      <button class="btn-primary" id="openAssignModal">+ New Assignment</button>
+    </div>
+
+    <div class="assignments-grid" id="assignmentGrid">
+      <p class="empty-state">No assignments yet. Add one!</p>
+    </div>
+  </section>
+
+  <!-- ═══ TIMER ═══ -->
+  <section class="section" id="sec-timer">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Focus Timer</h1>
+        <p class="section-sub">Pomodoro technique for deep work</p>
+      </div>
+    </div>
+
+    <div class="timer-center">
+      <div class="timer-mode-tabs">
+        <button class="mode-tab active" data-mode="pomodoro">Focus</button>
+        <button class="mode-tab" data-mode="short">Short Break</button>
+        <button class="mode-tab" data-mode="long">Long Break</button>
+        <button class="mode-tab" data-mode="custom">Custom</button>
+      </div>
+
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring" viewBox="0 0 200 200">
+          <circle class="ring-bg" cx="100" cy="100" r="85"/>
+          <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="85"
+                  stroke-dasharray="534" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-display">
+          <span id="timerMins">25</span>:<span id="timerSecs">00</span>
+        </div>
+        <div class="timer-label-text" id="timerLabel">Focus Time</div>
+      </div>
+
+      <div class="timer-controls">
+        <button class="btn-ghost timer-btn" id="timerReset">↺ Reset</button>
+        <button class="btn-primary timer-btn-big" id="timerStart">▶ Start</button>
+        <button class="btn-ghost timer-btn" id="timerSkip">⟫ Skip</button>
+      </div>
+
+      <div class="custom-time-wrap" id="customTimeWrap" style="display:none">
+        <label>Minutes: <input type="number" id="customMins" min="1" max="120" value="45" class="time-input"/></label>
+        <button class="btn-ghost btn-sm" id="applyCustom">Apply</button>
+      </div>
+
+      <div class="pomodoro-count">
+        <span>Sessions completed today: </span>
+        <strong id="pomodoroCount">0</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CALENDAR ═══ -->
+  <section class="section" id="sec-calendar">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Weekly Schedule</h1>
+        <p class="section-sub">Your week at a glance</p>
+      </div>
+      <div class="cal-nav">
+        <button class="btn-ghost btn-sm" id="prevWeek">← Prev</button>
+        <span id="weekRange">Loading...</span>
+        <button class="btn-ghost btn-sm" id="nextWeek">Next →</button>
+      </div>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </section>
+
+  <!-- ═══ NOTIFICATIONS ═══ -->
+  <section class="section" id="sec-notifications">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Notifications</h1>
+        <p class="section-sub">Stay informed</p>
+      </div>
+      <button class="btn-ghost btn-sm" id="clearNotifs">Clear All</button>
+    </div>
+    <div class="notif-list" id="notifList">
+      <p class="empty-state">All caught up! No notifications.</p>
+    </div>
+  </section>
+
+  <!-- ═══ PROFILE ═══ -->
+  <section class="section" id="sec-profile">
+    <div class="section-header">
+      <h1 class="section-title">Profile</h1>
+    </div>
+
+    <div class="profile-layout">
+      <div class="profile-card">
+        <div class="avatar-big" id="avatarBig">A</div>
+        <div class="profile-info">
+          <input class="profile-input profile-name-input" id="profileName" type="text" placeholder="Your Name" value=""/>
+          <input class="profile-input" id="profileGrade" type="text" placeholder="Grade / Class (e.g. Grade 10)" value=""/>
+          <input class="profile-input" id="profileSchool" type="text" placeholder="School Name" value=""/>
+          <textarea class="profile-input" id="profileGoal" placeholder="Your study goal..." rows="3"></textarea>
+          <button class="btn-primary" id="saveProfile">Save Profile</button>
+        </div>
+      </div>
+
+      <div class="profile-stats-card">
+        <h3 class="card-title">Statistics</h3>
+        <div class="pstat-row"><span>Tasks Created</span><strong id="pstatTotal">0</strong></div>
+        <div class="pstat-row"><span>Tasks Completed</span><strong id="pstatDone">0</strong></div>
+        <div class="pstat-row"><span>Assignments</span><strong id="pstatAssign">0</strong></div>
+        <div class="pstat-row"><span>Focus Sessions</span><strong id="pstatSessions">0</strong></div>
+        <div class="pstat-row"><span>Completion Rate</span><strong id="pstatRate">0%</strong></div>
+
+        <div class="progress-bar-wrap">
+          <div class="progress-label">Overall Progress</div>
+          <div class="progress-track"><div class="progress-fill" id="overallProgress" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── TASK MODAL ──────────────────────────────── -->
+<div class="modal-overlay" id="taskModalOverlay">
+  <div class="modal" id="taskModal">
+    <div class="modal-header">
+      <h2 id="taskModalTitle">New Task</h2>
+      <button class="modal-close" id="closeTaskModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="taskEditId"/>
+      <div class="form-group">
+        <label>Title *</label>
+        <input class="form-input" id="taskTitle" type="text" placeholder="Task title..."/>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea class="form-input" id="taskDesc" rows="3" placeholder="What needs to be done?"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Deadline</label>
+          <input class="form-input" id="taskDeadline" type="date"/>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select class="form-input" id="taskPriority">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input class="form-input" id="taskSubject" type="text" placeholder="e.g. Mathematics, Physics..."/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="cancelTask">Cancel</button>
+      <button class="btn-primary" id="saveTask">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ASSIGNMENT MODAL ────────────────────────── -->
+<div class="modal-overlay" id="assignModalOverlay">
+  <div class="modal" id="assignModal">
+    <div class="modal-header">
+      <h2 id="assignModalTitle">New Assignment</h2>
+      <button class="modal-close" id="closeAssignModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="assignEditId"/>
+      <div class="form-group">
+        <label>Title *</label>
+        <input class="form-input" id="assignTitle" type="text" placeholder="Assignment title..."/>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input class="form-input" id="assignSubject" type="text" placeholder="Subject name..."/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Due Date *</label>
+          <input class="form-input" id="assignDue" type="date"/>
+        </div>
+        <div class="form-group">
+          <label>Progress (%)</label>
+          <input class="form-input" id="assignProgress" type="number" min="0" max="100" value="0"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea class="form-input" id="assignNotes" rows="3" placeholder="Additional notes..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Reference File (UI only)</label>
+        <div class="file-upload-zone" id="fileZone">
+          <span>📎 Click or drag to attach reference</span>
+          <input type="file" id="assignFile" style="display:none" accept=".pdf,.doc,.docx,.txt,.png,.jpg"/>
+        </div>
+        <div id="fileName" class="file-name-display"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="cancelAssign">Cancel</button>
+      <button class="btn-primary" id="saveAssign">Save Assignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ───────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
